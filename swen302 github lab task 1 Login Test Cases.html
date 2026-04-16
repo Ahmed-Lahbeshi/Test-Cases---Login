@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Secure Login Portal | Test Case Driven UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+        }
+        .card-glow {
+            transition: all 0.2s ease;
+            box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.35);
+        }
+        .input-focus:focus {
+            ring: 2px solid #3b82f6;
+            border-color: #3b82f6;
+            outline: none;
+        }
+        .test-badge {
+            transition: transform 0.1s ease;
+        }
+        .test-badge:hover {
+            transform: translateY(-2px);
+        }
+        .fade-transition {
+            transition: opacity 0.25s ease-in-out, visibility 0.25s;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 md:p-6">
+
+    <div class="w-full max-w-5xl mx-auto">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white tracking-tight drop-shadow-md">🔐 QA Portal</h1>
+            <p class="text-slate-300 mt-2 text-lg">Test-driven login interface — covers authentication, validation & security</p>
+            <div class="flex flex-wrap justify-center gap-3 mt-4">
+                <span class="bg-slate-800/70 backdrop-blur-sm text-slate-200 px-3 py-1 rounded-full text-xs font-mono border border-slate-600"><i class="fas fa-check-circle text-emerald-400 mr-1"></i> TC_01: Valid login</span>
+                <span class="bg-slate-800/70 backdrop-blur-sm text-slate-200 px-3 py-1 rounded-full text-xs font-mono border border-slate-600"><i class="fas fa-ban text-rose-400 mr-1"></i> TC_02: Invalid login</span>
+                <span class="bg-slate-800/70 backdrop-blur-sm text-slate-200 px-3 py-1 rounded-full text-xs font-mono border border-slate-600"><i class="fas fa-exclamation-triangle text-amber-400 mr-1"></i> TC_03: Empty fields</span>
+                <span class="bg-slate-800/70 backdrop-blur-sm text-slate-200 px-3 py-1 rounded-full text-xs font-mono border border-slate-600"><i class="fas fa-shield-haltered text-indigo-400 mr-1"></i> TC_04: SQL injection</span>
+            </div>
+        </div>
+
+        <div id="loginView" class="transition-all duration-300">
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/20 p-6 md:p-8 w-full max-w-md mx-auto card-glow">
+                <div class="flex justify-center mb-6">
+                    <div class="bg-gradient-to-tr from-blue-500 to-indigo-600 p-3 rounded-2xl shadow-lg">
+                        <i class="fas fa-lock text-white text-3xl"></i>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-white text-center mb-2">Sign in to account</h2>
+                <p class="text-slate-300 text-center text-sm mb-6">Demo: <span class="font-mono bg-slate-800/60 px-2 py-0.5 rounded text-blue-200">testuser</span> / <span class="font-mono bg-slate-800/60 px-2 py-0.5 rounded text-blue-200">Test@123</span></p>
+                
+                <div id="loginErrorMessage" class="mb-5 p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-100 text-sm hidden transition-all">
+                    <i class="fas fa-circle-exclamation mr-2"></i> <span id="errorText"></span>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="mb-4">
+                        <label class="block text-slate-200 text-sm font-medium mb-2"><i class="fas fa-user mr-2 text-slate-400"></i> Username / Email</label>
+                        <input type="text" id="username" class="w-full px-4 py-3 bg-slate-900/60 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition input-focus" placeholder="Enter username or email" autocomplete="off">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-slate-200 text-sm font-medium mb-2"><i class="fas fa-key mr-2 text-slate-400"></i> Password</label>
+                        <input type="password" id="password" class="w-full px-4 py-3 bg-slate-900/60 border border-slate-600 rounded-xl text-white placeholder-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/50 transition input-focus" placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-semibold py-3 rounded-xl shadow-lg transition duration-200 flex items-center justify-center gap-2">
+                        <i class="fas fa-arrow-right-to-bracket"></i> Login
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-xs text-slate-400 text-center border-t border-white/10 pt-4">
+                    <i class="fas fa-shield-alt text-emerald-400"></i> SQL injection patterns are automatically blocked
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardView" class="hidden transition-all duration-300">
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/20 p-6 md:p-8 w-full max-w-2xl mx-auto card-glow">
+                <div class="flex items-center justify-between flex-wrap gap-3 border-b border-white/20 pb-4 mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-500/30 p-2 rounded-full">
+                            <i class="fas fa-chalkboard-user text-2xl text-white"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white">Dashboard</h2>
+                    </div>
+                    <button id="logoutBtn" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl transition flex items-center gap-2 border border-slate-600">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                <div class="text-white space-y-4">
+                    <div class="bg-white/5 rounded-xl p-5">
+                        <p class="text-xl font-medium flex items-center gap-2"><i class="fas fa-check-circle text-emerald-400"></i> Welcome back, <span id="dashboardUsername" class="font-bold text-blue-300"></span>!</p>
+                        <p class="text-slate-300 mt-2">You have successfully logged in and been redirected to the secure dashboard.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-4 mt-4">
+                        <div class="bg-slate-800/40 rounded-xl p-4 border border-slate-700">
+                            <i class="fas fa-clipboard-list text-indigo-400 text-xl mb-2"></i>
+                            <h3 class="font-semibold">Test case TC_01 ✅</h3>
+                            <p class="text-sm text-slate-300">Valid credentials redirect to dashboard — completed.</p>
+                        </div>
+                        <div class="bg-slate-800/40 rounded-xl p-4 border border-slate-700">
+                            <i class="fas fa-shield-virus text-amber-400 text-xl mb-2"></i>
+                            <h3 class="font-semibold">Security active</h3>
+                            <p class="text-sm text-slate-300">SQL injection patterns are rejected before authentication.</p>
+                        </div>
+                    </div>
+                    <div class="text-center pt-4 text-slate-400 text-sm">
+                        <i class="fas fa-fingerprint"></i> Session secured — logout to test other scenarios
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-10 max-w-3xl mx-auto text-slate-300 text-sm bg-slate-900/40 rounded-xl p-4 backdrop-blur-sm border border-slate-700/50">
+            <div class="flex items-center gap-2 mb-2"><i class="fas fa-vial text-cyan-400"></i> <span class="font-semibold">Manual test execution (match requirement)</span></div>
+            <div class="grid md:grid-cols-2 gap-3 text-xs font-mono">
+                <div class="bg-black/30 p-2 rounded"><span class="text-yellow-300">TC_01:</span> user: testuser / Test@123 → dashboard redirect</div>
+                <div class="bg-black/30 p-2 rounded"><span class="text-yellow-300">TC_02:</span> wrong user/pass → "Invalid credentials"</div>
+                <div class="bg-black/30 p-2 rounded"><span class="text-yellow-300">TC_03:</span> empty fields → "Fields cannot be empty"</div>
+                <div class="bg-black/30 p-2 rounded"><span class="text-yellow-300">TC_04:</span> username: <span class="text-rose-300">' OR '1'='1</span> → SQL injection blocked + error</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VALID_CREDENTIALS = {
+            username: "testuser",
+            password: "Test@123"
+        };
+
+        const loginView = document.getElementById('loginView');
+        const dashboardView = document.getElementById('dashboardView');
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const errorContainer = document.getElementById('loginErrorMessage');
+        const errorTextSpan = document.getElementById('errorText');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const dashboardUsernameSpan = document.getElementById('dashboardUsername');
+
+        function showError(message) {
+            errorTextSpan.innerText = message;
+            errorContainer.classList.remove('hidden');
+            setTimeout(() => {}, 5000);
+        }
+
+        function hideError() {
+            errorContainer.classList.add('hidden');
+            errorTextSpan.innerText = '';
+        }
+
+        function hasSqlInjection(inputValue) {
+            if (!inputValue || typeof inputValue !== 'string') return false;
+            const value = inputValue.trim();
+            if (value.length === 0) return false;
+
+            const lowerVal = value.toLowerCase();
+            
+            const dangerousPatterns = [
+                /('.*or.*'.*=)/i,
+                /(\sor\s+\d+=\d+)/i,
+                /(\sor\s+'.*'='.*)/i,
+                /(\|\|.*=)/,
+                /(--)/,
+                /(;[\s]*drop\s)/i,
+                /(\b1\s*=\s*1\b)/,
+                /('[\s]*or[\s]*'[^']*'[\s]*=[\s]*')/i,
+                /('or' '1'='1')/i,
+                /('[\s]*or[\s]*1=1)/,
+                /(\badmin' --)/,
+                /(';[\s]*select)/i
+            ];
+            
+            for (let pattern of dangerousPatterns) {
+                if (pattern.test(value) || pattern.test(lowerVal)) {
+                    return true;
+                }
+            }
+            
+            if (lowerVal.includes("' or '1'='1") || lowerVal.includes("'or' '1'='1") || lowerVal.includes(" or 1=1") || lowerVal.includes("' or 1=1")) {
+                return true;
+            }
+            
+            const suspiciousChars = ["'", '"', '--', ';', '/*', '*/'];
+            let sqlRiskScore = 0;
+            for (let ch of suspiciousChars) {
+                if (value.includes(ch)) sqlRiskScore++;
+            }
+            if (sqlRiskScore >= 2 && (lowerVal.includes("or") || lowerVal.includes("and") || lowerVal.includes("select") || lowerVal.includes("union"))) {
+                return true;
+            }
+            
+            return false;
+        }
+
+        function authenticateUser(username, password) {
+            if (!username || username.trim() === "" || !password || password.trim() === "") {
+                showError("Fields cannot be empty");
+                return { success: false, message: "empty_fields" };
+            }
+            
+            const trimmedUser = username.trim();
+            const trimmedPass = password;
+            
+            if (hasSqlInjection(trimmedUser) || hasSqlInjection(trimmedPass)) {
+                showError("SQL injection attempt detected! Login failed.");
+                return { success: false, message: "sql_injection_blocked" };
+            }
+            
+            if (trimmedUser === VALID_CREDENTIALS.username && trimmedPass === VALID_CREDENTIALS.password) {
+                return { success: true, message: "valid_login" };
+            } else {
+                showError("Invalid credentials");
+                return { success: false, message: "invalid_creds" };
+            }
+        }
+
+        function redirectToDashboard(username) {
+            loginView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            dashboardUsernameSpan.innerText = username;
+            hideError();
+            usernameInput.value = '';
+            passwordInput.value = '';
+        }
+
+        function logoutHandler() {
+            dashboardView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+            usernameInput.value = '';
+            passwordInput.value = '';
+            hideError();
+        }
+
+        function onLoginSubmit(event) {
+            event.preventDefault();
+            hideError();
+            
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            
+            const authResult = authenticateUser(username, password);
+            
+            if (authResult.success) {
+                redirectToDashboard(username.trim());
+            }
+            
+            if (!authResult.success && authResult.message === "invalid_creds") {
+                if (errorContainer.classList.contains('hidden')) showError("Invalid credentials");
+            } else if (!authResult.success && authResult.message === "empty_fields") {
+                if (errorContainer.classList.contains('hidden')) showError("Fields cannot be empty");
+            } else if (!authResult.success && authResult.message === "sql_injection_blocked") {
+                if (errorContainer.classList.contains('hidden')) showError("SQL injection attempt detected! Login failed.");
+            }
+        }
+        
+        logoutBtn.addEventListener('click', logoutHandler);
+        loginForm.addEventListener('submit', onLoginSubmit);
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            loginView.classList.remove('hidden');
+            dashboardView.classList.add('hidden');
+            hideError();
+            usernameInput.value = '';
+            passwordInput.value = '';
+        });
+        
+        window.demoTestCases = {
+            runTC01: () => {
+                usernameInput.value = "testuser";
+                passwordInput.value = "Test@123";
+                onLoginSubmit(new Event('submit'));
+            },
+            runTC02: () => {
+                logoutHandler();
+                usernameInput.value = "wrongUser";
+                passwordInput.value = "wrongPass";
+                onLoginSubmit(new Event('submit'));
+            },
+            runTC03: () => {
+                logoutHandler();
+                usernameInput.value = "";
+                passwordInput.value = "";
+                onLoginSubmit(new Event('submit'));
+            },
+            runTC04: () => {
+                logoutHandler();
+                usernameInput.value = "' OR '1'='1";
+                passwordInput.value = "anything";
+                onLoginSubmit(new Event('submit'));
+            }
+        };
+    </script>
+</body>
+</html>
